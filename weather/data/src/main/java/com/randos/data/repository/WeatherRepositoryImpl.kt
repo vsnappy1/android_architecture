@@ -7,7 +7,6 @@ import com.randos.domain.model.WeatherInfo
 import com.randos.domain.repository.WeatherRepository
 import com.randos.domain.type.NetworkResponse
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
