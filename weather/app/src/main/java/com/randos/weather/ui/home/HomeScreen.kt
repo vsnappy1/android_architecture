@@ -1,5 +1,8 @@
 package com.randos.weather.ui.home
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,15 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,19 +38,36 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.observeAsState(HomeUiState())
-    HomeScreen(modifier = modifier.padding(16.dp), state = state)
+    HomeScreen(modifier = modifier, state = state, onGrantLocationPermission = {
+        viewModel.updateLocationPermission()
+    })
 }
 
 @Composable
 private fun HomeScreen(
     modifier: Modifier = Modifier,
-    state: HomeUiState = HomeUiState()
+    state: HomeUiState = HomeUiState(),
+    onGrantLocationPermission: () -> Unit = {}
 ) {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (it) {
+            onGrantLocationPermission()
+        }
+    }
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .padding(16.dp)
+            .fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Text(
+            modifier = Modifier
+                .padding(bottom = 16.dp)
+                .fillMaxWidth(),
+            text = "Location: %.5f, %.5f".format(state.location.latitude, state.location.longitude),
+            fontWeight = FontWeight.Bold
+        )
         when (val response = state.networkResponse) {
             NetworkResponse.Loading -> {
                 CircularProgressIndicator()
@@ -56,6 +79,18 @@ private fun HomeScreen(
 
             is NetworkResponse.Error -> {
                 Text(text = "Error: ${response.message}")
+            }
+        }
+        if (!state.isLocationPermissionGranted) {
+            Button(
+                modifier = Modifier.padding(top = 16.dp),
+                onClick = {
+                    launcher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                }) {
+                Text(text = "Grant Location Permission")
+            }
+            LaunchedEffect(Unit) {
+                launcher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
             }
         }
     }
