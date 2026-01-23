@@ -22,44 +22,44 @@ internal class LocationTrackerImpl @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    @Throws(SecurityException::class, Exception::class)
     override fun locationUpdates(): Flow<Location> = callbackFlow {
+
         if (!permissionManager.isLocationPermissionGranted()) {
-            close()
-            Log.w(TAG, "Location permission is not granted.")
-            throw SecurityException("Location permission is not granted.")
+            Log.w(TAG, "Location permission not granted.")
+            close(SecurityException("Location permission not granted"))
+            return@callbackFlow
         }
-        val locationUpdateListener = LocationListener {
+
+        val listener = LocationListener { androidLocation ->
             val location = Location(
-                it.latitude,
-                it.longitude,
-                it.accuracy,
-                it.altitude,
-                it.bearing,
-                it.speed,
-                it.time
+                latitude = androidLocation.latitude,
+                longitude = androidLocation.longitude,
+                accuracy = androidLocation.accuracy,
+                altitude = androidLocation.altitude,
+                bearing = androidLocation.bearing,
+                speed = androidLocation.speed,
+                time = androidLocation.time
             )
             Log.i(TAG, "Location update: $location")
             trySend(location)
         }
 
         val provider = getBestProvider(locationManager)
-
-        if (provider == null) {
-            close()
-            Log.w(TAG, "Location provider is not available.")
-            throw Exception("Location provider is not available.")
-        }
+            ?: run {
+                Log.w(TAG, "No available location provider.")
+                close(IllegalStateException("No location provider available"))
+                return@callbackFlow
+            }
 
         locationManager.requestLocationUpdates(
             provider,
-            5000L,
+            5_000L,
             0.1f,
-            locationUpdateListener
+            listener
         )
 
         awaitClose {
-            locationUpdateListener.let { locationManager.removeUpdates(it) }
+            locationManager.removeUpdates(listener)
             Log.i(TAG, "Location updates stopped.")
         }
     }
