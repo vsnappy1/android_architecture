@@ -1,8 +1,10 @@
 package com.randos.data.di
 
+import com.randos.data.manager.ContactManagerImpl
 import com.randos.data.manager.LocationTrackerImpl
 import com.randos.data.manager.OtpReceiverImpl
 import com.randos.data.manager.PermissionManagerImpl
+import com.randos.domain.manager.ContactManager
 import com.randos.domain.manager.LocationTracker
 import com.randos.domain.manager.OtpReceiver
 import com.randos.domain.manager.PermissionManager
@@ -23,4 +25,7 @@ internal abstract class ManagerModule {
 
     @Binds
     abstract fun bindOtpReceiver(impl: OtpReceiverImpl): OtpReceiver
+
+    @Binds
+    abstract fun bindContactManager(impl: ContactManagerImpl): ContactManager
 }

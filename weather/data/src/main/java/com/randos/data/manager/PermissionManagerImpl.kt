@@ -19,6 +19,10 @@ internal class PermissionManagerImpl @Inject constructor(private val application
         return isPermissionGranted(Manifest.permission.RECEIVE_SMS)
     }
 
+    override fun isContactsPermissionGranted(): Boolean {
+        return isPermissionGranted(Manifest.permission.READ_CONTACTS)
+    }
+
     private fun isPermissionGranted(permission: String): Boolean {
         return ActivityCompat.checkSelfPermission(
             application,
