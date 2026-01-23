@@ -1,8 +1,10 @@
 package com.randos.data.di
 
 import com.randos.data.manager.LocationTrackerImpl
+import com.randos.data.manager.OtpReceiverImpl
 import com.randos.data.manager.PermissionManagerImpl
 import com.randos.domain.manager.LocationTracker
+import com.randos.domain.manager.OtpReceiver
 import com.randos.domain.manager.PermissionManager
 import dagger.Binds
 import dagger.Module
@@ -18,4 +20,7 @@ internal abstract class ManagerModule {
 
     @Binds
     abstract fun bindPermissionManager(impl: PermissionManagerImpl): PermissionManager
+
+    @Binds
+    abstract fun bindOtpReceiver(impl: OtpReceiverImpl): OtpReceiver
 }
